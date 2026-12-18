@@ -36,6 +36,11 @@
       }
       closeSettings();
     } else if (!modeInstance) mountMode();
+    if (view !== "train" && trainer) {
+      trainer.destroy();
+      trainer = null;
+      $("#trainer-tabs").textContent = "";
+    }
     if (view === "train" && !trainer) {
       const tabs = $("#trainer-tabs");
       (RL.trainers || []).forEach((t, i) => {

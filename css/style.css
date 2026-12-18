@@ -167,20 +167,32 @@ body.dragging .drop-overlay { display: flex; }
 @media (max-width: 600px) { .hist-row { grid-template-columns: minmax(0, 1fr) auto; } .hist-bar { grid-column: 1 / -1; grid-row: 2; } }
 
 /* ---------- 슐테 표 ---------- */
-.schulte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; margin-top: 12px; align-items: start; }
-@media (max-width: 760px) { .schulte { grid-template-columns: 1fr; } .schulte-grid { order: -1; } }
-.schulte-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.schulte-stats div { display: grid; padding: 10px 12px; background: var(--stage); border: 1px solid var(--line); border-radius: 10px; }
-.schulte-stats span { font-size: 12px; color: var(--muted); }
-.schulte-stats b { font-size: 24px; font-variant-numeric: tabular-nums; }
-.schulte-stats .next { color: var(--pivot); }
-.schulte-msg { font-weight: 600; min-height: 1.5em; }
-.schulte-grid { --n: 5; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; aspect-ratio: 1; width: 100%; max-width: 560px; justify-self: center; }
-.schulte-grid .cell { font: inherit; font-weight: 600; font-size: clamp(16px, calc(36vw / var(--n)), 34px); border: 1px solid var(--line); background: var(--stage); color: var(--text); border-radius: 10px; cursor: pointer; user-select: none; touch-action: manipulation; }
-.schulte-grid .cell:hover { border-color: var(--accent); }
+.schulte-setup { max-width: 560px; }
+.schulte-setup h4 { margin: 16px 0 8px; }
+.best-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.best-list div { display: grid; text-align: center; padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--stage); }
+.best-list div.cur { border-color: var(--accent); }
+.best-list span { font-size: 12px; color: var(--muted); }
+.best-list b { font-variant-numeric: tabular-nums; font-size: 15px; }
+body.no-scroll { overflow: hidden; overscroll-behavior: none; }
+.schulte-play { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; padding: 8px 10px 12px; touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+.sp-top { display: flex; align-items: center; gap: 6px; }
+.sp-top .btn { font-size: 20px; min-width: 44px; min-height: 44px; }
+.sp-stat { flex: 1; display: grid; text-align: center; }
+.sp-stat span { font-size: 12px; color: var(--muted); }
+.sp-stat b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.sp-stat .next { color: var(--pivot); }
+.sp-area { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+.schulte-grid { --n: 5; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); gap: 5px; }
+.schulte-grid .cell { font: inherit; font-size: inherit; font-weight: 600; padding: 0; border: 1px solid var(--line); background: var(--stage); color: var(--text); border-radius: 10px; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .schulte-grid .cell.done { opacity: 0.25; }
 .schulte-grid .cell.wrong { animation: shake 0.3s; border-color: var(--pivot); }
 .schulte-grid.with-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--pivot); opacity: 0.75; pointer-events: none; }
+.sp-result { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.sp-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; text-align: center; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); min-width: min(320px, 90vw); }
+.sp-msg { font-size: 20px; margin: 0 0 14px; }
+.sp-msg b { font-size: 30px; }
+.sp-btns { display: flex; gap: 8px; justify-content: center; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .schulte-grid .cell.wrong { animation: none; } }
 
