@@ -1,0 +1,28 @@
+{
+  "unsu-joeun-nal": [
+    {"q": "이야기가 시작되는 날의 날씨는?", "find": "얼다가 만 비가", "choices": ["눈이 올 듯하다가 비가 추적추적 내렸다", "하루 종일 맑았다", "함박눈이 펑펑 내렸다", "바람만 세게 불었다"], "answer": 0},
+    {"q": "김 첨지의 직업은?", "find": "인력거꾼 노릇을", "choices": ["인력거꾼", "전차 차장", "선술집 주인", "학교 교원"], "answer": 0},
+    {"q": "아침에 첫 손님과 둘째 손님에게 번 돈을 합하면?", "find": "팔십 전이라는 돈", "choices": ["팔십 전", "오십 전", "일 원", "삼십 전"], "answer": 0},
+    {"q": "아내가 사흘 전부터 먹고 싶다고 조른 음식은?", "find": "설렁탕 국물이 마시고 싶다고", "choices": ["설렁탕", "조밥", "추어탕", "빈대떡"], "answer": 0},
+    {"q": "김 첨지의 세 살 난 아이 이름은?", "find": "개똥이(세 살먹이)", "choices": ["개똥이", "치삼이", "복동이", "삼돌이"], "answer": 0},
+    {"q": "학생이 태워 달라고 한 곳은?", "find": "남대문 정거장까지 얼마요", "choices": ["남대문 정거장", "동광학교", "인사동", "창경원"], "answer": 0},
+    {"q": "김 첨지가 학생에게 부른 값은?", "find": "일 원 오십 전만 줍시요", "choices": ["일 원 오십 전", "육십 전", "삼십 원", "오십 전"], "answer": 0},
+    {"q": "집에 가는 길에 선술집에서 만난 친구는?", "find": "친구 치삼이가 나온다", "choices": ["치삼", "개똥이", "학생", "앞집 마나님"], "answer": 0},
+    {"q": "김 첨지가 취중에도 사 들고 집에 간 것은?", "find": "취중에도 설렁탕을 사가지고", "choices": ["설렁탕", "약 한 첩", "좁쌀 한 되", "막걸리"], "answer": 0}
+  ],
+  "korean-poems": [
+    {"q": "「진달래꽃」에서 꽃을 따 오는 곳은?", "find": "영변에 약산", "choices": ["영변 약산", "북한산", "한라산", "금강산"], "answer": 0},
+    {"q": "「진달래꽃」의 화자는 떠나는 님을 어떻게 보내겠다고 하는가?", "find": "말없이 고이 보내", "choices": ["말없이 고이 보내겠다", "붙잡겠다", "따라가겠다", "크게 울겠다"], "answer": 0},
+    {"q": "「서시」의 화자는 무엇에도 괴로워했는가?", "find": "잎새에 이는 바람에도", "choices": ["잎새에 이는 바람", "밤하늘의 별", "흐르는 강물", "내리는 눈"], "answer": 0},
+    {"q": "「서시」 마지막 줄에서 별은 무엇에 스치는가?", "find": "별이 바람에 스치운다", "choices": ["바람", "구름", "달빛", "나뭇가지"], "answer": 0}
+  ],
+  "alice-ch1": [
+    {"q": "At the start, what was Alice doing?", "find": "sitting by her sister on the", "choices": ["Sitting by her sister on the bank", "Reading a book alone", "Chasing her cat", "Having tea"], "answer": 0},
+    {"q": "What did the White Rabbit take out of its waistcoat-pocket?", "find": "TOOK A WATCH OUT OF ITS WAISTCOAT-POCKET", "choices": ["A watch", "A key", "A letter", "A carrot"], "answer": 0},
+    {"q": "What was the label on the jar Alice took from a shelf?", "find": "ORANGE MARMALADE", "choices": ["ORANGE MARMALADE", "DRINK ME", "STRAWBERRY JAM", "HONEY"], "answer": 0},
+    {"q": "Who is Dinah?", "find": "(Dinah was the cat.)", "choices": ["Alice's cat", "Alice's sister", "The White Rabbit", "Alice's teacher"], "answer": 0},
+    {"q": "What words were on the label of the little bottle?", "find": "'DRINK ME'", "choices": ["DRINK ME", "EAT ME", "POISON", "OPEN ME"], "answer": 0},
+    {"q": "How tall was Alice after drinking from the bottle?", "find": "only ten inches high", "choices": ["Ten inches", "Two feet", "Nine feet", "One inch"], "answer": 0},
+    {"q": "What was written on the little cake?", "find": "'EAT ME' were beautifully marked", "choices": ["EAT ME", "DRINK ME", "TAKE ME", "TRY ME"], "answer": 0}
+  ]
+}

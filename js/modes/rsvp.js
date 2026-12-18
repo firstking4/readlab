@@ -113,7 +113,7 @@
     const words = doc.words;
     const settings = Object.assign({}, DEFAULTS, api.store.get("settings", {}));
 
-    let index = Math.min(api.store.get("pos:" + doc.id, 0), Math.max(0, words.length - 1));
+    let index = Math.min(api.position.get(), Math.max(0, words.length - 1));
     let playing = false;
     let timer = null;
     let shownSincePlay = 0;
@@ -128,7 +128,7 @@
       api.store.set("settings", settings);
     }
     function savePos() {
-      api.store.set("pos:" + doc.id, index);
+      api.position.set(index);
     }
 
     function group() {
