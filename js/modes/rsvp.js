@@ -6,7 +6,7 @@
   const DEFAULTS = {
     wpm: 300, // 분당 단어(어절) 수
     chunk: 1, // 한 번에 보여줄 단어 수
-    fontSize: 48, // px
+    fontSize: 56, // px
     pivot: true, // 초점 글자 강조
     smartPause: true, // 문장부호·긴 단어에서 잠깐 더 멈춤
     rampUp: true, // 시작할 때 천천히 빨라지기
@@ -49,71 +49,66 @@
     return f;
   }
 
-  const html = `
-    <div class="rsvp">
-      <div class="rsvp-stage" tabindex="0" aria-label="읽기 화면. 스페이스로 시작/정지">
+  const mainHtml = `
+    <div class="rsvp mode-main">
+      <div class="rsvp-stage" tabindex="0" aria-label="읽기 화면. 누르거나 스페이스로 시작/일시정지">
         <div class="rsvp-guide top"></div>
         <div class="rsvp-word" aria-live="off">
           <span class="l"></span><span class="p"></span><span class="r"></span>
         </div>
         <div class="rsvp-guide bottom"></div>
-        <div class="rsvp-hint">스페이스 또는 ▶ 를 눌러 시작하세요</div>
       </div>
-
-      <div class="rsvp-progress" title="클릭해서 원하는 위치로 이동">
-        <div class="bar"></div>
+      <div class="thin-bar"><i></i></div>
+      <div class="dock overlay">
+        <div class="rsvp-progress" title="눌러서 원하는 위치로 이동"><div class="bar"></div></div>
+        <div class="rsvp-status"><span class="pos"></span><span class="eta"></span></div>
+        <div class="rsvp-controls">
+          <button class="btn" data-act="restart" title="처음으로">⏮</button>
+          <button class="btn" data-act="prev-sentence" title="이전 문장 (Shift+←)">⏪</button>
+          <button class="btn" data-act="back" title="10단어 뒤로 (←)">−10</button>
+          <button class="btn primary play" data-act="toggle" title="시작/정지 (스페이스)">▶</button>
+          <button class="btn" data-act="fwd" title="10단어 앞으로 (→)">+10</button>
+          <button class="btn" data-act="next-sentence" title="다음 문장 (Shift+→)">⏩</button>
+        </div>
+        <details class="rsvp-context">
+          <summary>앞뒤 문맥 보기</summary>
+          <div class="ctx-body"></div>
+        </details>
       </div>
-      <div class="rsvp-status">
-        <span class="pos"></span>
-        <span class="eta"></span>
-      </div>
-
-      <div class="rsvp-controls">
-        <button class="btn" data-act="restart" title="처음으로">⏮</button>
-        <button class="btn" data-act="prev-sentence" title="이전 문장 (Shift+←)">⏪</button>
-        <button class="btn" data-act="back" title="10단어 뒤로 (←)">−10</button>
-        <button class="btn primary play" data-act="toggle" title="시작/정지 (스페이스)">▶</button>
-        <button class="btn" data-act="fwd" title="10단어 앞으로 (→)">+10</button>
-        <button class="btn" data-act="next-sentence" title="다음 문장 (Shift+→)">⏩</button>
-      </div>
-
-      <div class="rsvp-settings">
-        <label class="field wide">
-          <span>속도 <b class="wpm-val"></b> 단어/분</span>
-          <input type="range" class="wpm" min="60" max="1200" step="10" />
-        </label>
-        <label class="field">
-          <span>한 번에 보기</span>
-          <select class="chunk">
-            <option value="1">1단어</option>
-            <option value="2">2단어</option>
-            <option value="3">3단어</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>글자 크기</span>
-          <input type="range" class="font" min="24" max="96" step="2" />
-        </label>
-        <label class="check"><input type="checkbox" class="pivot" /> 초점 글자 강조</label>
-        <label class="check"><input type="checkbox" class="smart" /> 문장부호에서 잠깐 멈춤</label>
-        <label class="check"><input type="checkbox" class="ramp" /> 천천히 가속하며 시작</label>
-      </div>
-
-      <details class="rsvp-context">
-        <summary>멈췄을 때 문맥 보기</summary>
-        <div class="ctx-body"></div>
-      </details>
-
-      <p class="kbd-help">단축키: 스페이스 시작/정지 · ←/→ 10단어 이동 · Shift+←/→ 문장 이동 · ↑/↓ 속도 ±20</p>
     </div>`;
 
+  const settingsHtml = `
+    <div class="rsvp-settings">
+      <label class="field wide">
+        <span>속도 <b class="wpm-val"></b> 단어/분</span>
+        <input type="range" class="wpm" min="60" max="1200" step="10" />
+      </label>
+      <label class="field">
+        <span>한 번에 보기</span>
+        <select class="chunk">
+          <option value="1">1단어</option>
+          <option value="2">2단어</option>
+          <option value="3">3단어</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>글자 크기</span>
+        <input type="range" class="font" min="24" max="120" step="2" />
+      </label>
+      <label class="check"><input type="checkbox" class="pivot" /> 초점 글자 강조</label>
+      <label class="check"><input type="checkbox" class="smart" /> 문장부호에서 잠깐 멈춤</label>
+      <label class="check"><input type="checkbox" class="ramp" /> 천천히 가속하며 시작</label>
+    </div>
+    <p class="kbd-help">단축키: 스페이스 시작/정지 · ←/→ 10단어 이동 · Shift+←/→ 문장 이동 · ↑/↓ 속도 ±20</p>`;
+
   function mount(host, doc, api) {
-    host.innerHTML = html;
-    const $ = (s) => host.querySelector(s);
+    host.innerHTML = mainHtml;
+    api.settingsHost.innerHTML = settingsHtml;
+    const $ = (s) => host.querySelector(s) || api.settingsHost.querySelector(s);
     const words = doc.words;
     const settings = Object.assign({}, DEFAULTS, api.store.get("settings", {}));
 
-    let index = Math.min(api.store.get("pos:" + doc.id, 0), Math.max(0, words.length - 1));
+    let index = Math.min(api.position.get(), Math.max(0, words.length - 1));
     let playing = false;
     let timer = null;
     let shownSincePlay = 0;
@@ -122,13 +117,13 @@
     const wordEl = $(".rsvp-word");
     const [lEl, pEl, rEl] = wordEl.children;
     const playBtn = $(".play");
-    const hint = $(".rsvp-hint");
+    const root = host.querySelector(".mode-main");
 
     function saveSettings() {
       api.store.set("settings", settings);
     }
     function savePos() {
-      api.store.set("pos:" + doc.id, index);
+      api.position.set(index);
     }
 
     function group() {
@@ -157,7 +152,7 @@
       }
       wordEl.classList.toggle("no-pivot", !settings.pivot);
       stage.classList.toggle("no-pivot", !settings.pivot);
-      wordEl.style.fontSize = settings.fontSize + "px";
+      wordEl.style.fontSize = "min(" + settings.fontSize + "px, 11vw)"; // 휴대폰에서 긴 단어가 넘치지 않게
 
       const pct = words.length ? (Math.min(index, words.length) / words.length) * 100 : 0;
       $(".rsvp-progress .bar").style.width = pct + "%";
@@ -166,7 +161,8 @@
       const remaining = Math.max(0, words.length - index);
       $(".eta").textContent = "남은 시간 약 " + RL.formatDuration((remaining / settings.wpm) * 60000);
       playBtn.textContent = playing ? "❚❚" : "▶";
-      hint.hidden = playing || index > 0;
+      root.classList.toggle("playing", playing);
+      host.querySelector(".thin-bar i").style.width = pct + "%";
       if (!playing) renderContext();
     }
 
@@ -220,13 +216,13 @@
       if (index >= words.length) index = 0;
       playing = true;
       shownSincePlay = 0;
-      stage.classList.add("playing");
+      root.classList.add("playing");
       tick();
     }
     function pause() {
       playing = false;
       clearTimeout(timer);
-      stage.classList.remove("playing");
+      root.classList.remove("playing");
       savePos();
       render();
     }
@@ -354,10 +350,14 @@
     render();
 
     return {
+      pause() {
+        if (playing) pause();
+      },
       destroy() {
         pause();
         document.removeEventListener("keydown", onKey);
         host.innerHTML = "";
+        api.settingsHost.innerHTML = "";
       },
     };
   }
