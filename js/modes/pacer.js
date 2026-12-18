@@ -347,6 +347,9 @@
     ro.observe(box);
 
     return {
+      pause() {
+        if (playing) pause();
+      },
       destroy() {
         pause();
         ro.disconnect();

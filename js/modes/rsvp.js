@@ -350,6 +350,9 @@
     render();
 
     return {
+      pause() {
+        if (playing) pause();
+      },
       destroy() {
         pause();
         document.removeEventListener("keydown", onKey);

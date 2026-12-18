@@ -336,6 +336,8 @@
 
   // ⚙ 설정 메뉴
   function openSettings() {
+    // 설정을 여는 동안 글이 넘어가지 않게 일시정지합니다.
+    if (modeInstance && modeInstance.pause) modeInstance.pause();
     $("#settings-drawer").hidden = false;
     $("#settings-btn").setAttribute("aria-expanded", "true");
     $("#settings-close").focus();
