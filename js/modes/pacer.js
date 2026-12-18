@@ -33,7 +33,7 @@
     <div class="rsvp-settings">
       <label class="field wide">
         <span>속도 <b class="wpm-val"></b> 단어/분</span>
-        <input type="range" class="wpm" min="60" max="1200" step="10" />
+        <input type="range" class="wpm" min="60" max="1200" step="10" data-steps="150 200 250 300 350 400 500 600 800 1000" />
       </label>
       <label class="field">
         <span>움직이는 단위</span>
@@ -44,7 +44,7 @@
       </label>
       <label class="field chunk-field">
         <span>한 번에 <b class="chunk-val"></b>단어</span>
-        <input type="range" class="chunk" min="1" max="6" step="1" />
+        <input type="range" class="chunk" min="1" max="6" step="1" data-steps="1 2 3 4 5 6" />
       </label>
       <label class="field">
         <span>표시 방법</span>
@@ -65,7 +65,7 @@
       </label>
       <label class="field">
         <span>글자 크기</span>
-        <input type="range" class="font" min="14" max="40" step="1" />
+        <input type="range" class="font" min="14" max="40" step="1" data-steps="16 20 24 30 36" data-labels="작게,보통,크게,더 크게,최대" />
       </label>
     </div>
     <p class="kbd-help">단축키: 스페이스 시작/정지 · ←/→ 한 칸 이동 · ↑/↓ 속도 ±20 · 읽는 중 글을 누르면 일시정지 · 멈췄을 때 단어를 누르면 그 위치로 이동</p>`;

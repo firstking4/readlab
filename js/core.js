@@ -339,4 +339,57 @@
     if (h) return h + "시간 " + m + "분";
     return m + ":" + String(r).padStart(2, "0");
   };
+
+  /**
+   * 슬라이더(input[type=range][data-steps])를 단계 버튼으로 바꾼다.
+   * 슬라이더는 숨겨 두고 값만 그대로 쓰므로, 각 모드의 기존 이벤트 처리가 그대로 동작한다.
+   */
+  const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  RL.stepButtons = function (root) {
+    root.querySelectorAll('input[type="range"][data-steps]').forEach((input) => {
+      if (input._steps) return;
+      const steps = input.dataset.steps.trim().split(/\s+/).map(Number);
+      const labels = input.dataset.labels ? input.dataset.labels.split(",") : steps.map(String);
+      const group = document.createElement("div");
+      group.className = "step-group";
+      group.setAttribute("role", "radiogroup");
+      const btns = steps.map((v, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "step-btn";
+        b.textContent = labels[i] || String(v);
+        b.setAttribute("role", "radio");
+        b.addEventListener("click", (e) => {
+          e.preventDefault();
+          input.value = v;
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        group.append(b);
+        return b;
+      });
+      const sync = () => {
+        const cur = +valueDesc.get.call(input);
+        let best = 0;
+        steps.forEach((v, i) => { if (Math.abs(v - cur) < Math.abs(steps[best] - cur)) best = i; });
+        btns.forEach((b, i) => {
+          const on = i === best;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+      };
+      // 키보드 단축키처럼 코드에서 값을 바꿔도 버튼 표시가 따라가게
+      Object.defineProperty(input, "value", {
+        configurable: true,
+        get: () => valueDesc.get.call(input),
+        set: (v) => { valueDesc.set.call(input, v); sync(); },
+      });
+      input._steps = true;
+      input.hidden = true;
+      input.after(group);
+      const field = input.closest(".field");
+      if (field) field.classList.add("wide");
+      sync();
+    });
+  };
 })();

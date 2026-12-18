@@ -95,7 +95,7 @@
                   <option value="0.5">켬</option>
                 </select>
               </label>
-              <label class="field"><span>글자 크기</span><input type="range" class="font" min="14" max="34" step="1" /></label>
+              <label class="field"><span>글자 크기</span><input type="range" class="font" min="14" max="34" step="1" data-steps="16 20 24 28 34" data-labels="작게,보통,크게,더 크게,최대" /></label>
             </div>
             <button class="btn primary big start">측정 시작</button>
           </div>
@@ -110,6 +110,7 @@
       $(".bionic").addEventListener("change", (e) => save({ bionic: +e.target.value }));
       $(".font").addEventListener("input", (e) => save({ fontSize: +e.target.value }));
       $(".start").addEventListener("click", startReading);
+      RL.stepButtons(host);
       renderHistory($(".speed-history"));
     }
     function save(patch) {

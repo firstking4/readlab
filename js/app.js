@@ -337,6 +337,7 @@
         set: (i) => setPosition(doc, i),
       },
     });
+    RL.stepButtons($("#settings-host"));
   }
 
   // ⚙ 설정 메뉴
