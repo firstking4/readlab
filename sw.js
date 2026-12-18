@@ -1,6 +1,6 @@
 // readlab 서비스 워커: 앱 파일을 저장해 두고 인터넷이 없어도 열리게 합니다.
 // 새 버전을 올릴 때는 VERSION 을 바꾸면 예전 저장분을 지우고 새로 받습니다.
-const VERSION = "readlab-v2";
+const VERSION = "readlab-v3";
 const FILES = [
   "./",
   "index.html",
