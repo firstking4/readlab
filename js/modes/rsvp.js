@@ -51,20 +51,16 @@
 
   const mainHtml = `
     <div class="rsvp mode-main">
-      <div class="rsvp-stage" tabindex="0" aria-label="읽기 화면. 스페이스로 시작/정지">
+      <div class="rsvp-stage" tabindex="0" aria-label="읽기 화면. 누르거나 스페이스로 시작/일시정지">
         <div class="rsvp-guide top"></div>
         <div class="rsvp-word" aria-live="off">
           <span class="l"></span><span class="p"></span><span class="r"></span>
         </div>
         <div class="rsvp-guide bottom"></div>
-        <div class="rsvp-hint">화면을 누르거나 스페이스로 시작하세요</div>
       </div>
-      <details class="rsvp-context">
-        <summary>멈췄을 때 문맥 보기</summary>
-        <div class="ctx-body"></div>
-      </details>
-      <div class="dock">
-        <div class="rsvp-progress" title="클릭해서 원하는 위치로 이동"><div class="bar"></div></div>
+      <div class="thin-bar"><i></i></div>
+      <div class="dock overlay">
+        <div class="rsvp-progress" title="눌러서 원하는 위치로 이동"><div class="bar"></div></div>
         <div class="rsvp-status"><span class="pos"></span><span class="eta"></span></div>
         <div class="rsvp-controls">
           <button class="btn" data-act="restart" title="처음으로">⏮</button>
@@ -74,6 +70,10 @@
           <button class="btn" data-act="fwd" title="10단어 앞으로 (→)">+10</button>
           <button class="btn" data-act="next-sentence" title="다음 문장 (Shift+→)">⏩</button>
         </div>
+        <details class="rsvp-context">
+          <summary>앞뒤 문맥 보기</summary>
+          <div class="ctx-body"></div>
+        </details>
       </div>
     </div>`;
 
@@ -117,7 +117,7 @@
     const wordEl = $(".rsvp-word");
     const [lEl, pEl, rEl] = wordEl.children;
     const playBtn = $(".play");
-    const hint = $(".rsvp-hint");
+    const root = host.querySelector(".mode-main");
 
     function saveSettings() {
       api.store.set("settings", settings);
@@ -161,7 +161,8 @@
       const remaining = Math.max(0, words.length - index);
       $(".eta").textContent = "남은 시간 약 " + RL.formatDuration((remaining / settings.wpm) * 60000);
       playBtn.textContent = playing ? "❚❚" : "▶";
-      hint.hidden = playing || index > 0;
+      root.classList.toggle("playing", playing);
+      host.querySelector(".thin-bar i").style.width = pct + "%";
       if (!playing) renderContext();
     }
 
@@ -215,13 +216,13 @@
       if (index >= words.length) index = 0;
       playing = true;
       shownSincePlay = 0;
-      stage.classList.add("playing");
+      root.classList.add("playing");
       tick();
     }
     function pause() {
       playing = false;
       clearTimeout(timer);
-      stage.classList.remove("playing");
+      root.classList.remove("playing");
       savePos();
       render();
     }

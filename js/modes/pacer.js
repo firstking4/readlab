@@ -15,8 +15,9 @@
 
   const mainHtml = `
     <div class="pacer mode-main">
-      <div class="pacer-text" tabindex="0" aria-label="읽기 화면. 단어를 누르면 그 위치로 이동"></div>
-      <div class="dock">
+      <div class="pacer-text" tabindex="0" aria-label="읽기 화면. 누르면 일시정지, 멈췄을 때 단어를 누르면 그 위치로 이동"></div>
+      <div class="thin-bar"><i></i></div>
+      <div class="dock overlay">
         <div class="rsvp-progress" title="클릭해서 원하는 위치로 이동"><div class="bar"></div></div>
         <div class="rsvp-status"><span class="pos"></span><span class="eta"></span></div>
         <div class="rsvp-controls">
@@ -67,7 +68,7 @@
         <input type="range" class="font" min="14" max="40" step="1" />
       </label>
     </div>
-    <p class="kbd-help">단축키: 스페이스 시작/정지 · ←/→ 한 칸 이동 · ↑/↓ 속도 ±20 · 단어를 누르면 그 위치로 이동</p>`;
+    <p class="kbd-help">단축키: 스페이스 시작/정지 · ←/→ 한 칸 이동 · ↑/↓ 속도 ±20 · 읽는 중 글을 누르면 일시정지 · 멈췄을 때 단어를 누르면 그 위치로 이동</p>`;
 
   function mount(host, doc, api) {
     host.innerHTML = mainHtml;
@@ -77,6 +78,7 @@
     const settings = Object.assign({}, DEFAULTS, api.store.get("settings", {}));
     const box = $(".pacer-text");
     const playBtn = $(".play");
+    const root = host.querySelector(".mode-main");
 
     let cur = Math.min(api.position.get(), Math.max(0, words.length - 1)); // 지금 단어 위치 (기준)
     let steps = []; // 지금 그려진 범위 안의 [시작, 끝) 목록
@@ -151,7 +153,10 @@
     }
 
     function status() {
-      $(".rsvp-progress .bar").style.width = (words.length ? (cur / words.length) * 100 : 0) + "%";
+      const pct = (words.length ? (cur / words.length) * 100 : 0) + "%";
+      $(".rsvp-progress .bar").style.width = pct;
+      host.querySelector(".thin-bar i").style.width = pct;
+      root.classList.toggle("playing", playing);
       $(".pos").textContent = (cur + 1).toLocaleString() + " / " + words.length.toLocaleString() + " 단어";
       $(".eta").textContent = "남은 시간 약 " + RL.formatDuration(((words.length - cur) / settings.wpm) * 60000);
       playBtn.textContent = playing ? "❚❚" : "▶";
@@ -202,13 +207,13 @@
         ensureRendered(true);
       }
       playing = true;
-      box.classList.add("playing");
+      root.classList.add("playing");
       tick();
     }
     function pause() {
       playing = false;
       clearTimeout(timer);
-      box.classList.remove("playing");
+      root.classList.remove("playing");
       api.position.set(cur);
       status();
     }
@@ -241,7 +246,9 @@
         box.focus({ preventScroll: true });
       })
     );
+    // 읽는 중에 글을 누르면 일시정지, 멈춘 상태에서 단어를 누르면 그 위치로 이동합니다.
     box.addEventListener("click", (e) => {
+      if (playing) return pause();
       const w = e.target.closest(".w");
       if (w) goWord(+w.dataset.i);
     });

@@ -109,7 +109,7 @@
       currentDoc = { ...item, words };
       touchRecent(currentDoc);
       $("#doc-title").textContent = item.title;
-      $("#doc-meta").textContent = item.author || "";
+      $("#doc-meta").textContent = item.author ? " · " + item.author : "";
       go("read");
     }, 30);
   }
@@ -309,6 +309,7 @@
       t.setAttribute("aria-selected", on);
     });
     $("#settings-title").textContent = mode.label + " 설정";
+    $("#mode-name").textContent = mode.label;
     if (document.body.dataset.view === "read") mountMode();
   }
 
@@ -348,6 +349,30 @@
   $("#settings-scrim").addEventListener("click", closeSettings);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("#settings-drawer").hidden) closeSettings();
+  });
+
+  // 지금 읽기 방식의 설정(속도, 글자 크기 등)을 처음 값으로 되돌립니다. 읽던 위치는 그대로 둡니다.
+  // 실수로 누르는 일이 없게 두 번 눌러야 초기화됩니다.
+  let resetArmed = null;
+  const resetBtn = $("#reset-settings");
+  function disarmReset() {
+    clearTimeout(resetArmed);
+    resetArmed = null;
+    resetBtn.textContent = "↺ 이 방식 설정 초기화";
+    resetBtn.classList.remove("danger");
+  }
+  resetBtn.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetBtn.textContent = "한 번 더 누르면 초기화돼요";
+      resetBtn.classList.add("danger");
+      resetArmed = setTimeout(disarmReset, 3000);
+      return;
+    }
+    disarmReset();
+    RL.store.set("mode:" + currentMode.id + ":settings", {});
+    mountMode();
+    resetBtn.textContent = "✓ 초기화했어요";
+    setTimeout(disarmReset, 1500);
   });
 
   // ---------- 테마 ----------

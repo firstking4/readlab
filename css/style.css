@@ -236,3 +236,26 @@ body[data-view="read"] main { max-width: 1100px; padding: 0 12px; }
   .rsvp-controls { gap: 6px; }
   .rsvp-controls .btn { padding: 8px 10px; }
 }
+
+/* ---------- 읽기 화면: 글을 크게, 멈췄을 때만 가운데에 조작 버튼 ---------- */
+.reader-page { padding-bottom: 8px; }
+.mode-main { position: relative; }
+.mode-main .rsvp-stage, .mode-main .pacer-text { margin-top: 6px; }
+.dock.overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100% - 24px)); z-index: 5; background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); transition: opacity 0.15s; }
+.dock.overlay .rsvp-progress { margin-top: 0; height: 10px; }
+.dock.overlay .rsvp-controls { margin: 10px 0 0; }
+.dock.overlay .rsvp-context { margin-top: 10px; }
+.mode-main.playing .dock.overlay { opacity: 0; pointer-events: none; }
+.thin-bar { flex: none; height: 3px; margin-top: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.thin-bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.mode-main:not(.playing) .thin-bar { visibility: hidden; }
+.pacer-text { padding-bottom: 40vh; } /* 마지막 줄도 위쪽 3분의 1까지 올라오도록 */
+@media (prefers-reduced-motion: reduce) { .dock.overlay { transition: none; } }
+
+/* 설정 메뉴 안의 읽기 방식 목록 */
+.drawer-label { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.mode-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mode-list .tab { min-height: 44px; border-radius: 10px; }
+#mode-name { font-weight: 600; color: var(--accent); }
+.drawer-foot { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn.danger { border-color: var(--pivot); color: var(--pivot); }
