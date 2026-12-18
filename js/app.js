@@ -1,4 +1,7 @@
-// readlab 화면 구성: 텍스트 고르기 → 읽기 방식 고르기 → 읽기
+// readlab 화면 구성
+//   #        글 고르기 페이지 (이어 읽기, 예제 글, 파일 불러오기, 붙여 넣기)
+//   #read    읽기 페이지 (읽기 방식 탭 + 큰 글 화면 + ⚙ 설정)
+//   #train   눈 훈련 페이지
 (function () {
   const RL = window.ReadLab;
   const $ = (s) => document.querySelector(s);
@@ -7,7 +10,53 @@
   let currentMode = null;
   let modeInstance = null;
 
-  // ---------- 텍스트 고르기 ----------
+  function hashText(str) {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+
+  // ---------- 페이지 전환 ----------
+  let trainer = null;
+  function route() {
+    let view = location.hash.slice(1);
+    if (view === "read" && !currentDoc) view = "";
+    if (!["read", "train"].includes(view)) view = "library";
+    document.body.dataset.view = view;
+    $("#view-library").hidden = view !== "library";
+    $("#view-read").hidden = view !== "read";
+    $("#view-train").hidden = view !== "train";
+    document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t.dataset.view === view));
+    $("#nav-read").hidden = !currentDoc;
+    if (view !== "read") {
+      // 읽기 페이지를 떠나면 재생을 멈추고 위치를 저장합니다.
+      if (modeInstance) {
+        modeInstance.destroy();
+        modeInstance = null;
+      }
+      closeSettings();
+    } else if (!modeInstance) mountMode();
+    if (view === "train" && !trainer) {
+      const tabs = $("#trainer-tabs");
+      (RL.trainers || []).forEach((t, i) => {
+        const b = document.createElement("button");
+        b.className = "tab" + (i === 0 ? " active" : "");
+        b.textContent = t.label;
+        tabs.appendChild(b);
+      });
+      trainer = RL.trainers[0].mount($("#trainer-host"));
+    }
+    if (view === "library") renderRecent();
+  }
+  function go(view) {
+    const h = view === "library" ? "" : view;
+    if (location.hash.slice(1) !== h) location.hash = h; // hashchange 가 route() 를 부릅니다
+    else route();
+  }
+  addEventListener("hashchange", route);
+  document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+
+  // ---------- 글 고르기 ----------
   function renderLibrary() {
     const list = $("#library");
     list.textContent = "";
@@ -32,34 +81,37 @@
     });
   }
 
-  function hashText(str) {
-    let h = 0;
-    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
-    return (h >>> 0).toString(36);
-  }
-
-  function openDoc(item, opts = {}) {
-    const words = RL.tokenize(item.text);
-    if (!words.length) {
-      showError("읽을 수 있는 글자가 없어요. 다른 파일을 골라 주세요.");
-      return;
-    }
-    currentDoc = { ...item, words };
-    touchRecent(currentDoc);
-    document.querySelectorAll(".lib-item").forEach((b) =>
-      b.classList.toggle("active", b.dataset.id === item.id)
-    );
-    $("#doc-title").textContent = item.title;
-    $("#doc-meta").textContent = item.author ? item.author : "";
-    $("#reader").hidden = false;
-    mountMode();
-    if (opts.scroll !== false) $("#reader").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
   function showError(msg) {
     const el = $("#import-error");
     el.textContent = msg;
     el.hidden = !msg;
+  }
+  function busy(msg) {
+    const el = $("#busy");
+    el.textContent = msg || "";
+    el.hidden = !msg;
+  }
+
+  function openDoc(item) {
+    busy("글을 준비하는 중…");
+    // 큰 글은 나누는 데 시간이 걸리므로 안내 문구가 먼저 그려지게 한 박자 쉽니다.
+    setTimeout(() => {
+      const words = RL.tokenize(item.text);
+      busy("");
+      if (!words.length) {
+        showError("읽을 수 있는 글자가 없어요. 다른 파일을 골라 주세요.");
+        return;
+      }
+      if (modeInstance) {
+        modeInstance.destroy();
+        modeInstance = null;
+      }
+      currentDoc = { ...item, words };
+      touchRecent(currentDoc);
+      $("#doc-title").textContent = item.title;
+      $("#doc-meta").textContent = item.author || "";
+      go("read");
+    }, 30);
   }
 
   // 한국어 .txt 파일은 UTF-8 이 아니라 EUC-KR(CP949)로 저장된 경우가 많아서 둘 다 시도합니다.
@@ -72,17 +124,19 @@
     }
   }
 
+  const MAX_FILE_MB = 30;
   async function importFile(file) {
     showError("");
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      showError("파일이 너무 커요 (5MB까지).");
+    if (file.size > MAX_FILE_MB * 1024 * 1024) {
+      showError(`파일이 너무 커요 (${MAX_FILE_MB}MB까지).`);
       return;
     }
     if (!/\.(txt|text|md)$/i.test(file.name) && file.type && !file.type.startsWith("text/")) {
       showError("텍스트 파일(.txt)만 불러올 수 있어요.");
       return;
     }
+    busy("파일을 읽는 중…");
     const text = await readTextFile(file);
     const title = file.name.replace(/\.[^.]+$/, "");
     openDoc({ id: "file:" + title + ":" + hashText(text), title, author: "내 파일", text, custom: true });
@@ -119,45 +173,17 @@
   );
   document.addEventListener("drop", (e) => importFile(e.dataTransfer.files[0]));
 
-  // ---------- 읽기 방식 ----------
-  function renderModeTabs() {
-    const tabs = $("#mode-tabs");
-    tabs.textContent = "";
-    RL.modes.forEach((mode) => {
-      const b = document.createElement("button");
-      b.className = "tab";
-      b.setAttribute("role", "tab");
-      b.dataset.id = mode.id;
-      b.title = mode.description;
-      b.textContent = mode.label + (mode.ready ? "" : " (준비 중)");
-      b.disabled = !mode.ready;
-      b.addEventListener("click", () => selectMode(mode.id));
-      tabs.appendChild(b);
-    });
-  }
-
-  function selectMode(id) {
-    const mode = RL.modes.find((m) => m.id === id && m.ready) || RL.modes.find((m) => m.ready);
-    currentMode = mode;
-    RL.store.set("mode", mode.id);
-    document.querySelectorAll("#mode-tabs .tab").forEach((t) => {
-      const on = t.dataset.id === mode.id;
-      t.classList.toggle("active", on);
-      t.setAttribute("aria-selected", on);
-    });
-    $("#mode-desc").textContent = mode.description;
-    mountMode();
-  }
-
   // ---------- 이어 읽기 ----------
-  // recent: 최근에 연 글 목록 [{ id, title, author, custom, pos, total, at }]
-  const MAX_RECENT = 50; // 불러온 글마다 위치를 기억합니다. 본문은 브라우저 저장 공간이 허락하는 만큼 보관
+  // recent: 연 글 목록 [{ id, title, author, custom, pos, total, at }]
+  // 불러온 글마다 읽던 위치를 기억합니다. 본문은 IndexedDB 에 따로 보관합니다.
+  const MAX_RECENT = 50;
   const recent = () => RL.store.get("recent", []);
 
   function touchRecent(doc) {
-    let list = recent().filter((r) => r.id !== doc.id);
-    const old = recent().find((r) => r.id === doc.id);
-    if (doc.custom && !RL.docStore.get(doc.id)) RL.docStore.set(doc.id, doc.text);
+    const all = recent();
+    const old = all.find((r) => r.id === doc.id);
+    const list = all.filter((r) => r.id !== doc.id);
+    if (doc.custom && !(old && old.custom)) RL.docStore.set(doc.id, doc.text);
     list.unshift({
       id: doc.id,
       title: doc.title,
@@ -169,7 +195,6 @@
     });
     list.slice(MAX_RECENT).forEach((r) => r.custom && RL.docStore.remove(r.id));
     RL.store.set("recent", list.slice(0, MAX_RECENT));
-    renderRecent();
   }
 
   // 예전 버전은 읽기 방식마다 위치를 따로 저장했으므로, 있으면 그 값을 이어받습니다.
@@ -183,23 +208,24 @@
     if (!r || r.pos === pos) return;
     r.pos = pos;
     RL.store.set("recent", list);
-    renderRecent();
   }
 
-  function recentItem(r) {
+  async function recentItem(r) {
     if (!r.custom) return RL.library.find((x) => x.id === r.id);
-    const text = RL.docStore.get(r.id);
+    const text = await RL.docStore.get(r.id);
     return text ? { id: r.id, title: r.title, author: r.author, text, custom: true } : null;
   }
 
+  // 조금이라도 읽었으면 최소 1%로 보여 줍니다.
+  const pctOf = (r) => (r.total && r.pos ? Math.max(1, Math.min(100, Math.round((r.pos / r.total) * 100))) : 0);
+
   function renderRecent() {
-    const box = $("#recent");
-    const list = recent().filter((r) => !r.custom || RL.docStore.get(r.id) !== null);
-    box.hidden = !list.length;
+    const list = recent();
+    $("#recent").hidden = !list.length;
     const ul = $("#recent-list");
     ul.textContent = "";
     list.forEach((r) => {
-      const pct = r.total ? Math.min(100, Math.round((r.pos / r.total) * 100)) : 0;
+      const pct = pctOf(r);
       const li = document.createElement("li");
       const b = document.createElement("button");
       b.className = "recent-item";
@@ -207,19 +233,25 @@
       t.textContent = r.title;
       const meta = document.createElement("span");
       meta.className = "meta";
-      meta.textContent = (pct >= 100 ? "다 읽음" : pct + "% 읽음") + (r.author ? " · " + r.author : "");
+      meta.textContent =
+        (pct >= 100 ? "다 읽음" : pct + "% 읽음") + " · " + r.total.toLocaleString() + "단어" + (r.author ? " · " + r.author : "");
       const bar = document.createElement("span");
       bar.className = "recent-bar";
       const fill = document.createElement("i");
       fill.style.width = pct + "%";
       bar.appendChild(fill);
-      const go = document.createElement("span");
-      go.className = "go";
-      go.textContent = pct > 0 && pct < 100 ? "이어 읽기 →" : "열기 →";
-      b.append(t, meta, bar, go);
-      b.addEventListener("click", () => {
-        const item = recentItem(r);
+      const goTxt = document.createElement("span");
+      goTxt.className = "go";
+      goTxt.textContent = pct > 0 && pct < 100 ? "이어 읽기 →" : "열기 →";
+      b.append(t, meta, bar, goTxt);
+      b.addEventListener("click", async () => {
+        busy("글을 불러오는 중…");
+        const item = await recentItem(r);
         if (item) openDoc(item);
+        else {
+          busy("");
+          showError("이 글의 본문이 브라우저에 남아 있지 않아요. 파일을 다시 불러와 주세요. (읽던 위치는 그대로 이어져요)");
+        }
       });
       const del = document.createElement("button");
       del.className = "recent-del";
@@ -244,9 +276,40 @@
         tag.className = "progress-tag";
         btn.appendChild(tag);
       }
-      const pct = Math.min(100, Math.round((r.pos / r.total) * 100));
+      const pct = pctOf(r);
       tag.textContent = pct >= 100 ? "다 읽음" : pct + "% 읽음";
     });
+  }
+
+  // ---------- 읽기 페이지 ----------
+  function renderModeTabs() {
+    const tabs = $("#mode-tabs");
+    tabs.textContent = "";
+    RL.modes
+      .filter((m) => m.ready)
+      .forEach((mode) => {
+        const b = document.createElement("button");
+        b.className = "tab";
+        b.setAttribute("role", "tab");
+        b.dataset.id = mode.id;
+        b.title = mode.description;
+        b.textContent = mode.label;
+        b.addEventListener("click", () => selectMode(mode.id));
+        tabs.appendChild(b);
+      });
+  }
+
+  function selectMode(id) {
+    const mode = RL.modes.find((m) => m.id === id && m.ready) || RL.modes.find((m) => m.ready);
+    currentMode = mode;
+    RL.store.set("mode", mode.id);
+    document.querySelectorAll("#mode-tabs .tab").forEach((t) => {
+      const on = t.dataset.id === mode.id;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on);
+    });
+    $("#settings-title").textContent = mode.label + " 설정";
+    if (document.body.dataset.view === "read") mountMode();
   }
 
   function mountMode() {
@@ -254,7 +317,8 @@
     if (modeInstance) modeInstance.destroy();
     const doc = currentDoc;
     const prefix = "mode:" + currentMode.id + ":";
-    modeInstance = currentMode.mount($("#mode-host"), currentDoc, {
+    modeInstance = currentMode.mount($("#mode-host"), doc, {
+      settingsHost: $("#settings-host"),
       store: {
         get: (k, d) => RL.store.get(prefix + k, d),
         set: (k, v) => RL.store.set(prefix + k, v),
@@ -269,65 +333,52 @@
     });
   }
 
+  // ⚙ 설정 메뉴
+  function openSettings() {
+    $("#settings-drawer").hidden = false;
+    $("#settings-btn").setAttribute("aria-expanded", "true");
+    $("#settings-close").focus();
+  }
+  function closeSettings() {
+    $("#settings-drawer").hidden = true;
+    $("#settings-btn").setAttribute("aria-expanded", "false");
+  }
+  $("#settings-btn").addEventListener("click", () => ($("#settings-drawer").hidden ? openSettings() : closeSettings()));
+  $("#settings-close").addEventListener("click", closeSettings);
+  $("#settings-scrim").addEventListener("click", closeSettings);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("#settings-drawer").hidden) closeSettings();
+  });
+
   // ---------- 테마 ----------
-  const themeBtn = $("#theme-toggle");
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
-    themeBtn.textContent = t === "dark" ? "☀️ 밝게" : "🌙 어둡게";
+    document.querySelectorAll(".theme-toggle").forEach((b) => (b.textContent = t === "dark" ? "☀️ 밝게" : "🌙 어둡게"));
   }
-  themeBtn.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    RL.store.set("theme", next);
-    applyTheme(next);
-  });
-  applyTheme(
-    RL.store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-  );
-
-  // ---------- 화면 전환: 글 읽기 / 눈 훈련 ----------
-  let trainer = null;
-  function showView(view) {
-    if (view !== "train") view = "read";
-    $("#view-read").hidden = view !== "read";
-    $("#view-train").hidden = view !== "train";
-    document.querySelectorAll(".view-tab").forEach((t) => t.classList.toggle("active", t.dataset.view === view));
-    if (view === "train" && !trainer) {
-      const tabs = $("#trainer-tabs");
-      (RL.trainers || []).forEach((t, i) => {
-        const b = document.createElement("button");
-        b.className = "tab" + (i === 0 ? " active" : "");
-        b.textContent = t.label;
-        tabs.appendChild(b);
-      });
-      trainer = RL.trainers[0].mount($("#trainer-host"));
-    }
-  }
-  document.querySelectorAll(".view-tab").forEach((t) =>
-    t.addEventListener("click", () => {
-      location.hash = t.dataset.view === "train" ? "train" : "";
-      showView(t.dataset.view);
+  document.querySelectorAll(".theme-toggle").forEach((b) =>
+    b.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      RL.store.set("theme", next);
+      applyTheme(next);
     })
   );
-  addEventListener("hashchange", () => showView(location.hash.slice(1)));
+  applyTheme(RL.store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 
   // ---------- 시작 ----------
-  showView(location.hash.slice(1));
   renderLibrary();
   renderModeTabs();
   selectMode(RL.store.get("mode", "rsvp"));
+
   // 예전 버전의 "마지막 글"을 이어 읽기 목록으로 옮깁니다.
   const last = RL.store.get("lastDoc", null);
-  if (last && !recent().length) {
+  if (last) {
     const item = last.text ? last : RL.library.find((x) => x.id === last.id);
-    if (item) {
-      currentDoc = { ...item, words: RL.tokenize(item.text) };
-      touchRecent(currentDoc);
-    }
+    if (item && !recent().some((r) => r.id === item.id)) touchRecent({ ...item, words: RL.tokenize(item.text) });
+    RL.store.set("lastDoc", null);
   }
-  RL.store.set("lastDoc", null);
-  renderRecent();
-  // 가장 최근 글을 바로 열어 둡니다.
-  const first = recent()[0];
-  const firstItem = first && recentItem(first);
-  if (firstItem) openDoc(firstItem, { scroll: false });
+
+  // 새로고침했을 때 읽기 페이지였다면 가장 최근 글을 다시 엽니다.
+  if (location.hash === "#read" && recent()[0]) {
+    recentItem(recent()[0]).then((item) => (item ? openDoc(item) : route()));
+  } else route();
 })();

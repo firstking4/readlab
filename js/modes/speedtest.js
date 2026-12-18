@@ -51,11 +51,16 @@
     let state = null; // { endPara, wordsCount, startedAt, seconds }
 
     // 짧게: 처음부터 문단을 이어 붙여 300단어를 넘는 지점까지
-    function segmentEnd() {
-      if (settings.length === "all") return paras.length - 1;
+    const ALL_LIMIT = 5000; // 이보다 긴 글은 "전체" 측정을 내지 않습니다
+    function segmentEnd(len) {
+      len = len || settings.length;
+      if (len === "all" && words.length > ALL_LIMIT) len = "mid";
+      if (len === "all") return paras.length - 1;
+      const target = len === "mid" ? 1000 : SHORT;
+      // 문단이 아주 긴 글도 있으므로 목표 단어 수를 넘는 첫 문단에서 끊습니다.
       for (let p = 0; p < paras.length; p++) {
         const end = p + 1 < paras.length ? paras[p + 1].start : words.length;
-        if (end >= SHORT) return p;
+        if (end >= target) return p;
       }
       return paras.length - 1;
     }
@@ -65,13 +70,9 @@
 
     // ---------- 1. 시작 화면 ----------
     function showIntro() {
-      const endShort = (() => {
-        const keep = settings.length;
-        settings.length = "short";
-        const e = segmentWords(segmentEnd());
-        settings.length = keep;
-        return e;
-      })();
+      const endShort = segmentWords(segmentEnd("short"));
+      const endMid = segmentWords(segmentEnd("mid"));
+      if (settings.length === "all" && words.length > ALL_LIMIT) settings.length = "mid";
       host.innerHTML = `
         <div class="speed">
           <div class="speed-card">
@@ -83,7 +84,8 @@
                 <span>읽을 분량</span>
                 <select class="len">
                   <option value="short">앞부분 (약 ${endShort.toLocaleString()}단어)</option>
-                  <option value="all">전체 (${words.length.toLocaleString()}단어)</option>
+                  ${endMid > endShort ? `<option value="mid">앞부분 (약 ${endMid.toLocaleString()}단어)</option>` : ""}
+                  ${words.length <= ALL_LIMIT && words.length > endMid ? `<option value="all">전체 (${words.length.toLocaleString()}단어)</option>` : ""}
                 </select>
               </label>
               <label class="field">
@@ -101,6 +103,7 @@
         </div>`;
       const $ = (s) => host.querySelector(s);
       $(".len").value = settings.length;
+      if (!$(".len").value) $(".len").value = "short";
       $(".bionic").value = settings.bionic;
       $(".font").value = settings.fontSize;
       $(".len").addEventListener("change", (e) => save({ length: e.target.value }));
@@ -118,7 +121,15 @@
     let clock = null;
     function startReading() {
       const endPara = segmentEnd();
-      state = { endPara, wordsCount: segmentWords(endPara), startedAt: performance.now() };
+      let count = segmentWords(endPara);
+      // 문단 하나가 아주 길면 목표 분량 뒤 첫 문장 끝에서 자릅니다.
+      const target = { short: SHORT, mid: 1000 }[settings.length];
+      if (target && count > target * 1.5) {
+        let i = target;
+        while (i < count - 1 && !words[i - 1].sentenceEnd) i++;
+        count = i;
+      }
+      state = { endPara, wordsCount: count, startedAt: performance.now() };
       host.innerHTML = `
         <div class="speed">
           <div class="speed-bar">
@@ -304,11 +315,15 @@
         <p class="muted small">막대: 연한색 = 단어/분, 진한색 = 실질 속도</p>`;
     }
 
+    api.settingsHost.innerHTML = `<p class="muted">읽을 분량, 바이오닉, 글자 크기는 측정 시작 화면에서 고를 수 있어요.</p>`;
+    host.classList.add("scroll-host");
     showIntro();
     return {
       destroy() {
         clearInterval(clock);
+        host.classList.remove("scroll-host");
         host.innerHTML = "";
+        api.settingsHost.innerHTML = "";
       },
     };
   }

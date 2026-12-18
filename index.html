@@ -6,26 +6,29 @@
   <title>readlab · 속독 연습</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body data-view="library">
   <header class="site-header">
-    <div class="brand">
+    <button class="brand" data-go="library" title="글 고르기">
       <span class="logo">◉</span>
-      <div>
-        <h1>readlab</h1>
-        <p class="tagline">여러 가지 방식으로 연습하는 속독 실험실</p>
-      </div>
-    </div>
-    <nav class="views" aria-label="화면">
-      <button class="view-tab" data-view="read">글 읽기</button>
-      <button class="view-tab" data-view="train">눈 훈련</button>
-      <button id="theme-toggle" class="btn ghost"></button>
+      <span>
+        <span class="brand-name">readlab</span>
+        <span class="tagline">여러 가지 방식으로 연습하는 속독 실험실</span>
+      </span>
+    </button>
+    <nav class="views" aria-label="페이지">
+      <button class="view-tab" data-view="library" data-go="library">글 고르기</button>
+      <button class="view-tab" data-view="read" data-go="read" id="nav-read" hidden>읽기</button>
+      <button class="view-tab" data-view="train" data-go="train">눈 훈련</button>
+      <button class="btn ghost theme-toggle"></button>
     </nav>
   </header>
 
   <main>
-    <div id="view-read">
-    <section class="panel" aria-labelledby="pick-h">
-      <h2 id="pick-h">1. 읽을 글 고르기</h2>
+    <!-- 페이지 1: 글 고르기 -->
+    <section id="view-library" class="panel" aria-labelledby="pick-h">
+      <h1 id="pick-h">읽을 글 고르기</h1>
+      <p id="busy" class="busy" hidden></p>
+      <p id="import-error" class="error" hidden></p>
 
       <div id="recent" hidden>
         <h3>이어 읽기</h3>
@@ -42,42 +45,52 @@
           <h3>내 텍스트 파일</h3>
           <label class="drop">
             <input id="file-input" type="file" accept=".txt,.text,.md,text/plain" />
-            <span>📄 <b>.txt 파일 고르기</b><br /><small>또는 파일을 화면에 끌어다 놓으세요 (UTF-8, EUC-KR 모두 가능)</small></span>
+            <span>📄 <b>.txt 파일 고르기</b><br /><small>또는 파일을 화면에 끌어다 놓으세요 (UTF-8, EUC-KR 모두 가능, 30MB까지)</small></span>
           </label>
 
           <h3>직접 붙여 넣기</h3>
           <textarea id="paste-text" rows="4" placeholder="읽고 싶은 글을 여기에 붙여 넣으세요"></textarea>
           <button id="paste-go" class="btn">이 글로 읽기</button>
-          <p id="import-error" class="error" hidden></p>
         </div>
       </div>
+      <p class="foot">예제 글은 모두 퍼블릭 도메인입니다. 불러온 파일은 내 브라우저 안에만 저장되고 어디에도 올라가지 않아요.</p>
     </section>
 
-    <section id="reader" class="panel" hidden aria-labelledby="doc-title">
-      <div class="reader-head">
-        <div>
-          <h2 class="step">2. 읽기</h2>
-          <h3 id="doc-title"></h3>
-          <p id="doc-meta" class="muted"></p>
+    <!-- 페이지 2: 읽기 -->
+    <section id="view-read" class="reader-page" hidden aria-labelledby="doc-title">
+      <div class="reader-top">
+        <button class="btn ghost back" data-go="library" title="글 고르기로">←<span class="hide-sm"> 글 목록</span></button>
+        <div class="reader-title">
+          <strong id="doc-title"></strong>
+          <span id="doc-meta" class="muted"></span>
         </div>
+        <button id="settings-btn" class="btn" aria-controls="settings-drawer" aria-expanded="false">⚙<span class="hide-sm"> 설정</span></button>
       </div>
-
-      <div id="mode-tabs" class="tabs" role="tablist" aria-label="읽기 방식"></div>
-      <p id="mode-desc" class="muted"></p>
+      <div id="mode-tabs" class="tabs mode-tabs" role="tablist" aria-label="읽기 방식"></div>
       <div id="mode-host"></div>
-    </section>
-    </div>
 
+      <div id="settings-drawer" class="drawer" hidden>
+        <div id="settings-scrim" class="scrim"></div>
+        <aside class="drawer-panel" role="dialog" aria-labelledby="settings-title">
+          <div class="drawer-head">
+            <b id="settings-title">설정</b>
+            <button id="settings-close" class="btn ghost" aria-label="설정 닫기">✕</button>
+          </div>
+          <div id="settings-host"></div>
+          <div class="drawer-foot">
+            <button class="btn theme-toggle"></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 페이지 3: 눈 훈련 -->
     <section id="view-train" class="panel" hidden aria-labelledby="train-h">
-      <h2 id="train-h">눈 훈련</h2>
+      <h1 id="train-h">눈 훈련</h1>
       <div id="trainer-tabs" class="tabs"></div>
       <div id="trainer-host"></div>
     </section>
   </main>
-
-  <footer class="foot">
-    <p>예제 글은 모두 퍼블릭 도메인입니다. 불러온 파일은 내 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
-  </footer>
 
   <div class="drop-overlay">여기에 놓으면 불러와요</div>
 
