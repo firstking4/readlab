@@ -1,0 +1,16 @@
+{
+  "name": "readlab · 속독 연습",
+  "short_name": "readlab",
+  "description": "한 단어씩 보기, 시선 유도 읽기, 바이오닉 읽기, 속도 측정, 슐테 표로 속독을 연습하는 웹앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#2f6fde",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

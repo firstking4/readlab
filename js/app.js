@@ -406,4 +406,11 @@
   if (location.hash === "#read" && recent()[0]) {
     recentItem(recent()[0]).then((item) => (item ? openDoc(item) : route()));
   } else route();
+
+  // ---------- 웹앱(PWA): 인터넷 주소(https)로 열었을 때만 설치·오프라인 기능을 켭니다 ----------
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {
+      /* 미리보기 화면처럼 서비스 워커를 막는 곳에서는 그냥 웹페이지로 동작합니다 */
+    });
+  }
 })();
