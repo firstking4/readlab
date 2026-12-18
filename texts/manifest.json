@@ -1,0 +1,8 @@
+[
+  {"id": "unsu-joeun-nal", "file": "unsu-joeun-nal.txt", "title": "운수 좋은 날", "author": "현진건", "year": 1924, "lang": "ko",
+   "source": "위키문헌 (ko.wikisource.org)", "note": "저자 사망(1943) 후 70년이 지나 퍼블릭 도메인"},
+  {"id": "korean-poems", "file": "korean-poems.txt", "title": "진달래꽃 · 서시", "author": "김소월 · 윤동주", "year": 1925, "lang": "ko",
+   "source": "시집 《진달래꽃》(1925), 《하늘과 바람과 별과 시》(1948)", "note": "두 저자 모두 사망 후 70년이 지나 퍼블릭 도메인"},
+  {"id": "alice-ch1", "file": "alice-ch1.txt", "title": "Alice's Adventures in Wonderland — Chapter I", "author": "Lewis Carroll", "year": 1865, "lang": "en",
+   "source": "Project Gutenberg #11", "note": "Public domain"}
+]

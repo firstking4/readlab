@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>readlab · 속독 연습</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="logo">◉</span>
+      <div>
+        <h1>readlab</h1>
+        <p class="tagline">여러 가지 방식으로 연습하는 속독 실험실</p>
+      </div>
+    </div>
+    <button id="theme-toggle" class="btn ghost"></button>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="pick-h">
+      <h2 id="pick-h">1. 읽을 글 고르기</h2>
+
+      <div class="pick-grid">
+        <div>
+          <h3>예제 글 <small>(저작권이 만료된 퍼블릭 도메인)</small></h3>
+          <ul id="library" class="library"></ul>
+        </div>
+
+        <div>
+          <h3>내 텍스트 파일</h3>
+          <label class="drop">
+            <input id="file-input" type="file" accept=".txt,.text,.md,text/plain" />
+            <span>📄 <b>.txt 파일 고르기</b><br /><small>또는 파일을 화면에 끌어다 놓으세요 (UTF-8, EUC-KR 모두 가능)</small></span>
+          </label>
+
+          <h3>직접 붙여 넣기</h3>
+          <textarea id="paste-text" rows="4" placeholder="읽고 싶은 글을 여기에 붙여 넣으세요"></textarea>
+          <button id="paste-go" class="btn">이 글로 읽기</button>
+          <p id="import-error" class="error" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reader" class="panel" hidden aria-labelledby="doc-title">
+      <div class="reader-head">
+        <div>
+          <h2 class="step">2. 읽기</h2>
+          <h3 id="doc-title"></h3>
+          <p id="doc-meta" class="muted"></p>
+        </div>
+      </div>
+
+      <div id="mode-tabs" class="tabs" role="tablist" aria-label="읽기 방식"></div>
+      <p id="mode-desc" class="muted"></p>
+      <div id="mode-host"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>예제 글은 모두 퍼블릭 도메인입니다. 불러온 파일은 내 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.</p>
+  </footer>
+
+  <div class="drop-overlay">여기에 놓으면 불러와요</div>
+
+  <!-- 순서 중요: core → 예제 글 → 읽기 방식들 → 앱 -->
+  <script src="js/core.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/modes/rsvp.js"></script>
+  <script src="js/modes/pacer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
