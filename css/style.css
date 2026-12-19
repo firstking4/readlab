@@ -93,6 +93,9 @@ textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; borde
 .field { display: grid; gap: 4px; font-size: 14px; }
 .field.wide { grid-column: 1 / -1; }
 .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+.step-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.step-btn { font: inherit; font-size: 14px; flex: 1 1 0; min-width: 52px; padding: 9px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; }
+.step-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .field select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: inherit; }
 .check { font-size: 14px; display: flex; gap: 6px; align-items: center; }
 .wpm-val { font-variant-numeric: tabular-nums; }

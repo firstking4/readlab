@@ -24,8 +24,8 @@
             <option value="0.65">많이</option>
           </select>
         </label>
-        <label class="field"><span>글자 크기</span><input type="range" class="font" min="14" max="40" step="1" /></label>
-        <label class="field"><span>줄 간격</span><input type="range" class="lh" min="1.4" max="2.6" step="0.1" /></label>
+        <label class="field"><span>글자 크기</span><input type="range" class="font" min="14" max="40" step="1" data-steps="16 20 24 30 36" data-labels="작게,보통,크게,더 크게,최대" /></label>
+        <label class="field"><span>줄 간격</span><input type="range" class="lh" min="1.4" max="2.6" step="0.1" data-steps="1.6 1.9 2.2 2.5" data-labels="좁게,보통,넓게,아주 넓게" /></label>
       </div>
       <p class="kbd-help">속도를 재고 싶으면 "속도 측정"에서도 이 방식을 켤 수 있어요.</p>`;
     const $ = (s) => host.querySelector(s) || api.settingsHost.querySelector(s);

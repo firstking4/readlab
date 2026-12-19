@@ -81,7 +81,7 @@
     <div class="rsvp-settings">
       <label class="field wide">
         <span>속도 <b class="wpm-val"></b> 단어/분</span>
-        <input type="range" class="wpm" min="60" max="1200" step="10" />
+        <input type="range" class="wpm" min="60" max="1200" step="10" data-steps="150 200 250 300 350 400 500 600 800 1000" />
       </label>
       <label class="field">
         <span>한 번에 보기</span>
@@ -93,7 +93,7 @@
       </label>
       <label class="field">
         <span>글자 크기</span>
-        <input type="range" class="font" min="24" max="120" step="2" />
+        <input type="range" class="font" min="24" max="120" step="2" data-steps="40 56 72 96 120" data-labels="작게,보통,크게,더 크게,최대" />
       </label>
       <label class="check"><input type="checkbox" class="pivot" /> 초점 글자 강조</label>
       <label class="check"><input type="checkbox" class="smart" /> 문장부호에서 잠깐 멈춤</label>
