@@ -11,6 +11,7 @@
     style: "highlight", // highlight 형광펜 | underline 밑줄 | focus 나머지 흐리게
     bionic: 0, // 0 끔, 0.35 ~ 0.65 앞부분 굵게
     fontSize: 20,
+    scroll: "line", // "line" 한 줄씩 따라 내려가기 | "page" 한 페이지씩 넘기기
   };
 
   const mainHtml = `
@@ -45,6 +46,13 @@
       <label class="field chunk-field">
         <span>한 번에 <b class="chunk-val"></b>단어</span>
         <input type="range" class="chunk" min="1" max="6" step="1" data-steps="1 2 3 4 5 6" />
+      </label>
+      <label class="field">
+        <span>화면 넘김</span>
+        <select class="scroll">
+          <option value="line">한 줄씩 따라 내려가기</option>
+          <option value="page">한 페이지씩 넘기기</option>
+        </select>
       </label>
       <label class="field">
         <span>표시 방법</span>
@@ -144,9 +152,16 @@
           lit.push(s);
         }
       }
-      // 지금 줄이 상자 위쪽 3분의 1 지점에 오도록 따라갑니다.
       const first = view.span(range[0]);
-      if (first) {
+      if (first && settings.scroll === "page") {
+        // 책처럼: 하이라이트가 화면 아래로 벗어나거나 위에 있으면 그 줄이 맨 위에 오도록 한 번에 넘깁니다.
+        const pad = parseFloat(getComputedStyle(box).paddingTop) || 0;
+        const last = lit[lit.length - 1] || first;
+        const top = first.offsetTop - box.scrollTop;
+        const bottom = last.offsetTop + last.offsetHeight - box.scrollTop;
+        if (top < 0 || bottom > box.clientHeight - 4) box.scrollTo({ top: Math.max(0, first.offsetTop - pad), behavior: "auto" });
+      } else if (first) {
+        // 지금 줄이 상자 위쪽 3분의 1 지점에 오도록 따라갑니다.
         const target = first.offsetTop - box.clientHeight / 3;
         box.scrollTo({ top: Math.max(0, target), behavior: smooth ? "smooth" : "auto" });
       }
@@ -290,6 +305,7 @@
     bind(".chunk", "chunk", relayout, true);
     bind(".unit", "unit", relayout);
     bind(".style", "style", () => (box.dataset.style = settings.style));
+    bind(".scroll", "scroll", () => highlight(false));
     bind(
       ".bionic",
       "bionic",
