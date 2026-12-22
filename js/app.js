@@ -391,15 +391,14 @@
   }
 
   // ---------- 강조색 · 글자색 (밝게/어둡게 테마마다 알맞은 색) ----------
-  // accent: 버튼·진행 막대, mark: 초점 글자·밑줄, hl: 형광펜
+  // accent: 버튼·진행 막대, mark: 초점 글자·밑줄, hl: 형광펜 — 설정에서 보이는 색 그대로 모두 같은 색
   const ACCENTS = [
-    { id: "default", name: "기본", light: ["#2f6fde", "#e0342b", "#ffd84d"], dark: ["#6c9cff", "#ff6b5e", "#ffd84d"] },
-    { id: "blue", name: "파랑", light: ["#2f6fde", "#2f6fde", "#9cc2ff"], dark: ["#6c9cff", "#6c9cff", "#7fa8ff"] },
-    { id: "green", name: "초록", light: ["#1f8a4c", "#1f8a4c", "#8fe0a8"], dark: ["#4cc27a", "#4cc27a", "#5fd08a"] },
-    { id: "purple", name: "보라", light: ["#7a46d8", "#7a46d8", "#cdb4ff"], dark: ["#a888ff", "#a888ff", "#b49bff"] },
-    { id: "orange", name: "주황", light: ["#d9690f", "#d9690f", "#ffc27a"], dark: ["#ff9a45", "#ff9a45", "#ffb06b"] },
-    { id: "red", name: "빨강", light: ["#d22f3c", "#d22f3c", "#ffb0b0"], dark: ["#ff6b6b", "#ff6b6b", "#ff8f8f"] },
-    { id: "pink", name: "분홍", light: ["#d23b8a", "#d23b8a", "#ffb3da"], dark: ["#ff7ab8", "#ff7ab8", "#ff94c6"] },
+    { id: "default", name: "기본", light: ["#2f6fde", "#2f6fde", "#2f6fde"], dark: ["#6c9cff", "#6c9cff", "#6c9cff"] },
+    { id: "green", name: "초록", light: ["#1f8a4c", "#1f8a4c", "#1f8a4c"], dark: ["#4cc27a", "#4cc27a", "#4cc27a"] },
+    { id: "purple", name: "보라", light: ["#7a46d8", "#7a46d8", "#7a46d8"], dark: ["#a888ff", "#a888ff", "#a888ff"] },
+    { id: "orange", name: "주황", light: ["#d9690f", "#d9690f", "#d9690f"], dark: ["#ff9a45", "#ff9a45", "#ff9a45"] },
+    { id: "red", name: "빨강", light: ["#d22f3c", "#d22f3c", "#d22f3c"], dark: ["#ff6b6b", "#ff6b6b", "#ff6b6b"] },
+    { id: "pink", name: "분홍", light: ["#d23b8a", "#d23b8a", "#d23b8a"], dark: ["#ff7ab8", "#ff7ab8", "#ff7ab8"] },
   ];
   const TEXTS = [
     { id: "default", name: "기본", light: "#1d1d1f", dark: "#ececef" },
