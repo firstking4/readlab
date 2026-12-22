@@ -387,6 +387,80 @@
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     document.querySelectorAll(".theme-toggle").forEach((b) => (b.textContent = t === "dark" ? "☀️ 밝게" : "🌙 어둡게"));
+    applyColors();
+  }
+
+  // ---------- 강조색 · 글자색 (밝게/어둡게 테마마다 알맞은 색) ----------
+  // accent: 버튼·진행 막대, mark: 초점 글자·밑줄, hl: 형광펜
+  const ACCENTS = [
+    { id: "default", name: "기본", light: ["#2f6fde", "#e0342b", "#ffd84d"], dark: ["#6c9cff", "#ff6b5e", "#ffd84d"] },
+    { id: "blue", name: "파랑", light: ["#2f6fde", "#2f6fde", "#9cc2ff"], dark: ["#6c9cff", "#6c9cff", "#7fa8ff"] },
+    { id: "green", name: "초록", light: ["#1f8a4c", "#1f8a4c", "#8fe0a8"], dark: ["#4cc27a", "#4cc27a", "#5fd08a"] },
+    { id: "purple", name: "보라", light: ["#7a46d8", "#7a46d8", "#cdb4ff"], dark: ["#a888ff", "#a888ff", "#b49bff"] },
+    { id: "orange", name: "주황", light: ["#d9690f", "#d9690f", "#ffc27a"], dark: ["#ff9a45", "#ff9a45", "#ffb06b"] },
+    { id: "red", name: "빨강", light: ["#d22f3c", "#d22f3c", "#ffb0b0"], dark: ["#ff6b6b", "#ff6b6b", "#ff8f8f"] },
+    { id: "pink", name: "분홍", light: ["#d23b8a", "#d23b8a", "#ffb3da"], dark: ["#ff7ab8", "#ff7ab8", "#ff94c6"] },
+  ];
+  const TEXTS = [
+    { id: "default", name: "기본", light: "#1d1d1f", dark: "#ececef" },
+    { id: "strong", name: "진하게", light: "#000000", dark: "#ffffff" },
+    { id: "soft", name: "부드럽게", light: "#45454b", dark: "#b8b8c0" },
+    { id: "sepia", name: "세피아", light: "#5b4331", dark: "#e3cfae" },
+    { id: "navy", name: "남색", light: "#1d3557", dark: "#b9d0f2" },
+    { id: "green", name: "녹색", light: "#1e4d36", dark: "#b6e2c6" },
+  ];
+  function applyColors() {
+    const root = document.documentElement;
+    const dark = root.dataset.theme === "dark";
+    const a = ACCENTS.find((x) => x.id === RL.store.get("accent", "default")) || ACCENTS[0];
+    const t = TEXTS.find((x) => x.id === RL.store.get("textColor", "default")) || TEXTS[0];
+    const ao = RL.store.get("accentAlpha", 100);
+    const to = RL.store.get("textAlpha", 100);
+    const mix = (c, p) => (p >= 100 ? c : "color-mix(in srgb, " + c + " " + p + "%, transparent)");
+    ["--accent", "--mark", "--hl"].forEach((v, i) => root.style.setProperty(v, mix((dark ? a.dark : a.light)[i], ao)));
+    root.style.setProperty("--text", mix(dark ? t.dark : t.light, to));
+    renderColorRow("#accent-colors", ACCENTS, a.id, "accent", (x) => (dark ? x.dark : x.light)[0]);
+    renderColorRow("#text-colors", TEXTS, t.id, "textColor", (x) => (dark ? x.dark : x.light));
+    renderAlphaRow("#accent-alpha", [100, 85, 70, 55], ao, "accentAlpha");
+    renderAlphaRow("#text-alpha", [100, 85, 70, 55], to, "textAlpha");
+  }
+  function renderAlphaRow(sel, steps, cur, key) {
+    const row = document.querySelector(sel);
+    if (!row) return;
+    row.textContent = "";
+    steps.forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "step-btn" + (p === cur ? " on" : "");
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", p === cur ? "true" : "false");
+      b.textContent = p + "%";
+      b.addEventListener("click", () => {
+        RL.store.set(key, p);
+        applyColors();
+      });
+      row.append(b);
+    });
+  }
+  function renderColorRow(sel, list, cur, key, swatch) {
+    const row = document.querySelector(sel);
+    if (!row) return;
+    row.textContent = "";
+    list.forEach((x) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "color-btn" + (x.id === cur ? " on" : "");
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", x.id === cur ? "true" : "false");
+      const i = document.createElement("i");
+      i.style.setProperty("--sw", swatch(x));
+      b.append(i, x.name);
+      b.addEventListener("click", () => {
+        RL.store.set(key, x.id);
+        applyColors();
+      });
+      row.append(b);
+    });
   }
   document.querySelectorAll(".theme-toggle").forEach((b) =>
     b.addEventListener("click", () => {
